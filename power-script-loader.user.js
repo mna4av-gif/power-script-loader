@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         Power Script Loader-1.13.01
+// @name         Power Script Loader
 // @namespace    power-scripts-loader
-// @version      1.13.01
+// @version      1.13.02
 // @updateURL    https://raw.githubusercontent.com/mna4av-gif/power-script-loader/main/power-script-loader.user.js
 // @downloadURL  https://raw.githubusercontent.com/mna4av-gif/power-script-loader/main/power-script-loader.user.js
 // @description  Loads Power Script TSS and Power Script ExpertApp from the team's private GitHub repositories and checks for new versions every hour. Managers with the add-ons code also get the encrypted Expert App Addons.
@@ -31,7 +31,7 @@
 (function() {
     'use strict';
 
-    const LOADER_VERSION = '1.13.01';
+    const LOADER_VERSION = '1.13.02';
     // Power Script TSS also runs on the Virtual Engineer scan page (its DTC importer's "bridge"), so that page is
     // served by the same saved copy of the TSS script.
     const BRIDGE_HOST = 'rds-virtualengineer-dev.azurewebsites.net';
