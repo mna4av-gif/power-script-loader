@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         Power Script Loader-1.13
+// @name         Power Script Loader-1.13.01
 // @namespace    power-scripts-loader
-// @version      1.13
+// @version      1.13.01
 // @updateURL    https://raw.githubusercontent.com/mna4av-gif/power-script-loader/main/power-script-loader.user.js
 // @downloadURL  https://raw.githubusercontent.com/mna4av-gif/power-script-loader/main/power-script-loader.user.js
 // @description  Loads Power Script TSS and Power Script ExpertApp from the team's private GitHub repositories and checks for new versions every hour. Managers with the add-ons code also get the encrypted Expert App Addons.
@@ -31,7 +31,7 @@
 (function() {
     'use strict';
 
-    const LOADER_VERSION = '1.13';
+    const LOADER_VERSION = '1.13.01';
     // Power Script TSS also runs on the Virtual Engineer scan page (its DTC importer's "bridge"), so that page is
     // served by the same saved copy of the TSS script.
     const BRIDGE_HOST = 'rds-virtualengineer-dev.azurewebsites.net';
@@ -120,11 +120,6 @@
     const writeScriptValue = (name, value) => GM_setValue(`${script.id}:${name}`, value);
     // The key has no spaces or line breaks: ones that came in with the copy (a key often breaks across two lines) are removed.
     const readKey = () => String(GM_getValue(KEY_STORAGE, '') || '').replace(/\s+/g, '');
-
-    function todayKey() {
-        const now = new Date();
-        return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-    }
 
     function askForKey() {
         const key = (prompt(`Power Script Loader\n\nPaste your Power Script access key for ${script.name}:`) || '').replace(/\s+/g, '');
@@ -312,7 +307,6 @@ ${code}
     // behind the current one, which lets the browser sign in with the Microsoft account by itself, closes that tab after
     // a few seconds and sends the request again. It tries once every few minutes; if the sign-in still does not happen
     // (the Microsoft login needs a password), a notice tells the agent to open SharePoint.
-    const SIGN_IN_WAIT_MS = 10000;
     const SIGN_IN_PAUSE_MS = 3 * 60 * 1000;
     const SIGN_IN_PAGE_PATTERN = /^https:\/\/login\.(?:microsoftonline|microsoft|live)\.com\//i;
     let signInRecovery = null;
