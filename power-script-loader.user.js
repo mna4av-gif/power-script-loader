@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Power Script Loader
 // @namespace    power-scripts-loader
-// @version      1.13.03
+// @version      1.13.04
 // @updateURL    https://raw.githubusercontent.com/mna4av-gif/power-script-loader/main/power-script-loader.user.js
 // @downloadURL  https://raw.githubusercontent.com/mna4av-gif/power-script-loader/main/power-script-loader.user.js
 // @description  Loads Power Script TSS and Power Script ExpertApp from the team's private GitHub repositories and checks for new versions every hour. Managers with the add-ons code also get the encrypted Expert App Addons.
@@ -31,7 +31,7 @@
 (function() {
     'use strict';
 
-    const LOADER_VERSION = '1.13.03';
+    const LOADER_VERSION = '1.13.04';
     // Power Script TSS also runs on the Virtual Engineer scan page (its DTC importer's "bridge"), so that page is
     // served by the same saved copy of the TSS script.
     const BRIDGE_HOST = 'rds-virtualengineer-dev.azurewebsites.net';
@@ -203,8 +203,11 @@
         if (!BRIDGE_PAGE_PATTERN.test(String(url))) throw new Error('Power Script Loader refused to open this address.');
         return GM_openInTab(String(url), { active: false, insert: true, setParent: true });
     }
+    // Only an inline <script> (its text, nothing else: no src, no other attributes), and only for the TSS script: on the scan
+    // page (DTC bridge) and on the portal page (the chat reader that listens to the portal's own answers).
     function bridgeAddElement(tag, attributes) {
-        if (!isBridgePage || tag !== 'script') throw new Error('Power Script Loader refused to add this element.');
+        const onlyText = attributes && typeof attributes.textContent === 'string' && Object.keys(attributes).every(key => key === 'textContent');
+        if (tag !== 'script' || !onlyText || script.id !== 'tss') throw new Error('Power Script Loader refused to add this element.');
         return GM_addElement(tag, attributes);
     }
 
