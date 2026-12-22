@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Power Script Loader
 // @namespace    power-scripts-loader
-// @version      1.13.04
+// @version      1.14
 // @updateURL    https://raw.githubusercontent.com/mna4av-gif/power-script-loader/main/power-script-loader.user.js
 // @downloadURL  https://raw.githubusercontent.com/mna4av-gif/power-script-loader/main/power-script-loader.user.js
 // @description  Loads Power Script TSS and Power Script ExpertApp from the team's private GitHub repositories and checks for new versions every hour. Managers with the add-ons code also get the encrypted Expert App Addons.
@@ -31,7 +31,7 @@
 (function() {
     'use strict';
 
-    const LOADER_VERSION = '1.13.04';
+    const LOADER_VERSION = '1.14';
     // Power Script TSS also runs on the Virtual Engineer scan page (its DTC importer's "bridge"), so that page is
     // served by the same saved copy of the TSS script.
     const BRIDGE_HOST = 'rds-virtualengineer-dev.azurewebsites.net';
@@ -41,9 +41,11 @@
     const GITHUB_OWNER = 'mna4av-gif';
     // Tried in this order. The first repository the access key can read decides the channel.
     // Development versions are tested locally, installed directly in Tampermonkey, so there is no dev repository.
+    // repos: the current name first, then the name used before the repositories were renamed (a missing repository
+    // answers 404, so the next name is tried). The old names can be removed once every key reads the new ones.
     const CHANNELS = [
-        { id: 'beta', repo: 'power-scripts-beta' },
-        { id: 'release', repo: 'power-scripts-release' }
+        { id: 'beta', repos: ['power-scripts-beta-eu', 'power-scripts-beta'] },
+        { id: 'public', repos: ['power-scripts-public-eu', 'power-scripts-release'] }
     ];
     // The file name is the name of the script file at the root of each repository.
     // runInPage: the ExpertApp page's security policy (CSP) blocks running downloaded code inside Tampermonkey,
@@ -606,15 +608,19 @@ ${code}
         ];
         let lastStatus = 404;
         for (const channel of ordered) {
-            const result = await requestFile(channel.repo, file, channel.id === savedChannel ? etag : '');
-            if (result.status === 200 || result.status === 304) {
-                if (channel.id !== savedChannel) GM_setValue(CHANNEL_STORAGE, channel.id);
-                return { ...result, channel: channel.id };
+            let stop = false;
+            for (const repo of channel.repos) {
+                const result = await requestFile(repo, file, channel.id === savedChannel ? etag : '');
+                if (result.status === 200 || result.status === 304) {
+                    if (channel.id !== savedChannel) GM_setValue(CHANNEL_STORAGE, channel.id);
+                    return { ...result, channel: channel.id, repo };
+                }
+                lastStatus = result.status;
+                if (result.status !== 404) { stop = true; break; }
             }
-            lastStatus = result.status;
-            if (result.status !== 404) break;
+            if (stop) break;
         }
-        return { status: lastStatus, text: '', etag: '', channel: '' };
+        return { status: lastStatus, text: '', etag: '', channel: '', repo: '' };
     }
 
     function describeError(status) {
@@ -638,12 +644,11 @@ ${code}
 
     // Downloads each data file from the same repository as the script, only if it changed.
     // A missing or broken file keeps the previous copy, and the script falls back to its own built-in data.
-    async function updateDataFiles(channelId) {
-        const channel = CHANNELS.find(item => item.id === channelId);
-        if (!channel) return;
+    async function updateDataFiles(repo) {
+        if (!repo) return;
         for (const dataFile of script.dataFiles) {
             const hasCopy = readScriptValue(`data:${dataFile.id}`, null) !== null;
-            const result = await requestFile(channel.repo, dataFile.file, hasCopy ? readScriptValue(`dataEtag:${dataFile.id}`, '') : '');
+            const result = await requestFile(repo, dataFile.file, hasCopy ? readScriptValue(`dataEtag:${dataFile.id}`, '') : '');
             if (result.status === 304) continue;
             if (result.status !== 200) {
                 console.warn(LOG_PREFIX, `"${dataFile.file}" could not be downloaded (HTTP ${result.status}). The previous copy is kept.`);
@@ -667,7 +672,7 @@ ${code}
         const cachedCode = readScriptValue('code', '');
         const cachedVersion = readScriptValue('version', '');
         const result = await downloadLatest(cachedCode ? readScriptValue('etag', '') : '');
-        if (result.status === 200 || result.status === 304) await updateDataFiles(result.channel);
+        if (result.status === 200 || result.status === 304) await updateDataFiles(result.repo);
 
         if (result.status === 304 || (result.status === 200 && cachedCode && readVersion(result.text) === cachedVersion)) {
             if (result.etag) writeScriptValue('etag', result.etag);
