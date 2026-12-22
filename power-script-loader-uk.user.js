@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Power Script Loader UK
 // @namespace    power-scripts-loader-uk
-// @version      1.15
+// @version      1.15.01
 // @updateURL    https://raw.githubusercontent.com/mna4av-gif/power-script-loader/main/power-script-loader-uk.user.js
 // @downloadURL  https://raw.githubusercontent.com/mna4av-gif/power-script-loader/main/power-script-loader-uk.user.js
 // @description  UK team version of the Power Script Loader: loads Power Script TSS and Power Script ExpertApp from the UK team's private GitHub repository and checks for new versions every hour.
@@ -31,7 +31,7 @@
 (function() {
     'use strict';
 
-    const LOADER_VERSION = '1.15';
+    const LOADER_VERSION = '1.15.01';
     // Which team's version this Loader belongs to. The scripts read it as PowerScriptLoader.profile ('eu' = nothing locked).
     // The UK Loader is made from this file by a build script, which changes this line, the repository and the addresses of the EU-only services.
     const PROFILE = 'uk';
@@ -60,7 +60,7 @@
         {
             id: 'tss', name: 'Power Script TSS', file: 'Power Script TSS.js', hosts: ['app-tss-portal-prod.azurewebsites.net', BRIDGE_HOST], runInPage: false,
             // Short notes about each version, shown by the Patch notes button (same file for both scripts).
-            dataFiles: [{ id: 'patchNotes', file: 'patch-notes.json' }, { id: 'profile', file: 'profile.json' }],
+            dataFiles: [{ id: 'patchNotes', file: 'patch-notes.json' }, { id: 'features', file: 'features.json' }],
             sharePointLists: [
                 { title: 'ExpertApp Ticket Notes', readOnly: false },
                 // Managers-only list: which agent works on which ticket (written by the TSS script, one row per Session ID).
@@ -83,7 +83,7 @@
                 { title: 'ExpertApp Agent Activity', readOnly: false }
             ],
             // The tool contacts and suggestions come from SharePoint lists; only the patch notes are downloaded as a file.
-            dataFiles: [{ id: 'patchNotes', file: 'patch-notes.json' }, { id: 'profile', file: 'profile.json' }]
+            dataFiles: [{ id: 'patchNotes', file: 'patch-notes.json' }, { id: 'features', file: 'features.json' }]
         }
     ];
     const PAGE_STARTED_ATTRIBUTE = 'data-power-script-loader-started';
