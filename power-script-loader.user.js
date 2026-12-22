@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Power Script Loader
 // @namespace    power-scripts-loader
-// @version      1.14
+// @version      1.15.01
 // @updateURL    https://raw.githubusercontent.com/mna4av-gif/power-script-loader/main/power-script-loader.user.js
 // @downloadURL  https://raw.githubusercontent.com/mna4av-gif/power-script-loader/main/power-script-loader.user.js
 // @description  Loads Power Script TSS and Power Script ExpertApp from the team's private GitHub repositories and checks for new versions every hour. Managers with the add-ons code also get the encrypted Expert App Addons.
@@ -31,7 +31,10 @@
 (function() {
     'use strict';
 
-    const LOADER_VERSION = '1.14';
+    const LOADER_VERSION = '1.15.01';
+    // Which team's version this Loader belongs to. The scripts read it as PowerScriptLoader.profile ('eu' = nothing locked).
+    // The UK Loader is made from this file by a build script, which changes this line, the repository and the addresses of the EU-only services.
+    const PROFILE = 'eu';
     // Power Script TSS also runs on the Virtual Engineer scan page (its DTC importer's "bridge"), so that page is
     // served by the same saved copy of the TSS script.
     const BRIDGE_HOST = 'rds-virtualengineer-dev.azurewebsites.net';
@@ -557,7 +560,7 @@ ${code}
         runningVersion = readVersion(code);
         if (script.id === 'expertapp' && isTopFrame) startQueueBridge();
         const loaderInfo = Object.freeze({
-            loaderVersion: LOADER_VERSION, channel, version: readVersion(code), data: readDataFiles(),
+            loaderVersion: LOADER_VERSION, profile: PROFILE, channel, version: readVersion(code), data: readDataFiles(),
             rdsHub: script.id === 'tss',
             queueBridge: script.id === 'expertapp' && isTopFrame
         });
@@ -878,7 +881,7 @@ ${code}
         }
         if (!matchesPage(code)) return false;
         addonsStarted = true;
-        const loaderInfo = Object.freeze({ loaderVersion: LOADER_VERSION, channel: GM_getValue(CHANNEL_STORAGE, ''), version: readVersion(code) });
+        const loaderInfo = Object.freeze({ loaderVersion: LOADER_VERSION, profile: PROFILE, channel: GM_getValue(CHANNEL_STORAGE, ''), version: readVersion(code) });
         const run = () => runInPage(code, loaderInfo, ADDONS);
         const runAt = readHeaderValues(code, 'run-at')[0] || 'document-end';
         if (runAt !== 'document-start' && document.readyState === 'loading') {
